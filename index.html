@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare cruise line drink package costs against estimated à la carte drink spending.">
+  <title>Wanderers Drink Package Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="site">
+    <header class="hero">
+      <div class="hero__logo">
+        <img src="https://assets.cdn.filesafe.space/dULy9AtoEMTyzQqSsrvn/media/6a45abe792bc8a2b6a4d812b.png" alt="Wandering Empty Nesters logo">
+      </div>
+
+      <div class="hero__copy">
+        <h1><span>Wanderers</span> Drink Package Calculator</h1>
+        <p>Compare cruise line drink package costs versus paying à la carte to help decide what is right for your cruise.</p>
+      </div>
+
+      <div class="hero__qr">
+        <img src="https://assets.cdn.filesafe.space/dULy9AtoEMTyzQqSsrvn/media/6a74f1e38880872019343e1c.png" alt="QR code for Wandering Empty Nesters links">
+        <strong>Scan to open our</strong>
+        <span>Wandering Empty Nesters links</span>
+      </div>
+    </header>
+
+    <main class="app-layout">
+      <aside class="panel controls">
+        <div class="panel__title">🚢 Trip Details</div>
+        <div class="panel__body">
+          <div class="field">
+            <label for="cruiseLine">Cruise Line</label>
+            <select id="cruiseLine"></select>
+          </div>
+
+          <div class="field">
+            <label for="packageOption">Package / Option</label>
+            <select id="packageOption"></select>
+          </div>
+
+          <div class="field">
+            <label for="cruiseDays">Length of Cruise</label>
+            <div class="input-with-unit">
+              <input id="cruiseDays" type="number" min="1" step="1" value="7">
+              <span>days</span>
+            </div>
+          </div>
+
+          <fieldset class="field-group">
+            <legend>Sea Day / Port Day Pattern</legend>
+            <div class="compact-input">
+              <label for="seaDays">🌊 Sea Days</label>
+              <input id="seaDays" type="number" min="0" step="1" value="3">
+            </div>
+            <div class="compact-input">
+              <label for="portDays">⚓ Port Days</label>
+              <input id="portDays" type="number" min="0" step="1" value="4">
+            </div>
+            <div class="compact-input">
+              <label for="hoursAshore">🕒 Avg. Hours Ashore per Port Day</label>
+              <input id="hoursAshore" type="number" min="0" max="24" step="0.5" value="8">
+            </div>
+            <p class="helper">Sea days use 25% more than the base average. Port-day usage is reduced by the average hours spent away from the ship.</p>
+            <p id="dayWarning" class="warning" hidden></p>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>Base Drinks Per Day</legend>
+            <div class="compact-input"><label for="soda">🥤 Fountain Soda</label><input id="soda" type="number" min="0" step="0.5" value="2"></div>
+            <div class="compact-input"><label for="cocktails">🍸 Cocktails</label><input id="cocktails" type="number" min="0" step="0.5" value="2"></div>
+            <div class="compact-input"><label for="beer">🍺 Beer</label><input id="beer" type="number" min="0" step="0.5" value="1"></div>
+            <div class="compact-input"><label for="spirits">🥃 Spirits / Liquor</label><input id="spirits" type="number" min="0" step="0.5" value="0"></div>
+            <div class="compact-input"><label for="wine">🍷 Wine by the Glass</label><input id="wine" type="number" min="0" step="0.5" value="1"></div>
+            <div class="compact-input"><label for="coffee">☕ Specialty Coffee</label><input id="coffee" type="number" min="0" step="0.5" value="1"></div>
+            <div class="compact-input"><label for="specialty">🥤 Juice / Smoothie / Specialty Drink</label><input id="specialty" type="number" min="0" step="0.5" value="0"></div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>Editable Package Pricing</legend>
+            <div class="compact-input"><label for="packagePrice">Package $ / Day or Flat</label><input id="packagePrice" type="number" min="0" step="0.01"></div>
+            <div class="compact-input"><label for="serviceCharge">Service Charge %</label><input id="serviceCharge" type="number" min="0" step="0.01"></div>
+            <p class="helper">Use these fields for current promotions without editing the source data.</p>
+          </fieldset>
+
+          <button class="button button--primary" id="calculateButton" type="button">🧮 Calculate Comparison</button>
+          <button class="button button--secondary" id="resetPricingButton" type="button">↺ Reset Package Pricing</button>
+          <button class="button button--secondary" id="resetAllButton" type="button">↻ Reset All Inputs</button>
+        </div>
+      </aside>
+
+      <section class="results">
+        <section class="panel summary">
+          <div class="panel__title panel__title--inline">Summary (<span id="summaryDays">7</span> Days)</div>
+          <div class="summary__grid">
+            <article class="metric metric--blue">
+              <span>Estimated À La Carte Total</span>
+              <strong id="alacarteTotal">$0.00</strong>
+              <small id="alacarteDaily">$0.00 per day</small>
+            </article>
+            <article class="metric metric--green">
+              <span id="packageMetricLabel">Package Path Total</span>
+              <strong id="packageTotal">$0.00</strong>
+              <small id="packageDaily">$0.00 per day</small>
+            </article>
+            <article class="metric metric--orange">
+              <span>Difference</span>
+              <strong id="differenceTotal">$0.00</strong>
+              <small id="differenceText">0%</small>
+            </article>
+            <article class="metric metric--purple">
+              <span>Recommendation</span>
+              <strong id="recommendation">—</strong>
+              <small id="recommendationText">Run the calculator</small>
+            </article>
+          </div>
+        </section>
+
+        <section class="detail-layout">
+          <section class="panel comparison">
+            <div class="panel__title">🪙 Individual Drink Cost Comparison (<span id="tableDays">7</span> Days)</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Drink Type</th>
+                    <th>Base Avg / Day</th>
+                    <th>Trip Total Drinks</th>
+                    <th>Avg. À La Carte Price</th>
+                    <th>À La Carte Total</th>
+                    <th>Included?</th>
+                  </tr>
+                </thead>
+                <tbody id="comparisonBody"></tbody>
+              </table>
+            </div>
+            <p id="dayPatternNote" class="table-note"></p>
+          </section>
+
+          <aside class="panel package-details">
+            <div class="panel__title">🎁 Package Details</div>
+            <div class="package-details__heading">
+              <strong id="detailCruiseLine"></strong>
+              <span id="detailPackageName"></span>
+            </div>
+            <div class="panel__body">
+              <h2>✔ Includes</h2>
+              <ul id="inclusions"></ul>
+
+              <div class="price-card">
+                <span>Default Price</span>
+                <strong id="defaultPrice"></strong>
+                <span>Current Package Value</span>
+                <strong id="currentPackageValue"></strong>
+              </div>
+
+              <p id="packageNote" class="package-note"></p>
+            </div>
+          </aside>
+        </section>
+
+        <section class="panel compare-lines">
+          <div class="panel__title">🚢 Compare Cruise Lines</div>
+          <div id="cruiseLineComparison" class="compare-lines__grid"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Representative 2026 averages are used for planning. Actual onboard pricing, package terms, promotions and availability can vary by sailing, ship, venue and brand.
+    </footer>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
