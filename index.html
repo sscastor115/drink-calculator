@@ -74,14 +74,29 @@
             <div class="compact-input"><label for="spirits">🥃 Spirits / Liquor</label><input id="spirits" type="number" min="0" step="0.5" value="0"></div>
             <div class="compact-input"><label for="wine">🍷 Wine by the Glass</label><input id="wine" type="number" min="0" step="0.5" value="1"></div>
             <div class="compact-input"><label for="coffee">☕ Specialty Coffee</label><input id="coffee" type="number" min="0" step="0.5" value="1"></div>
-            <div class="compact-input"><label for="specialty">🥤 Juice / Smoothie / Specialty Drink</label><input id="specialty" type="number" min="0" step="0.5" value="0"></div>
+            <div class="compact-input"><label for="specialty">🥤 Smoothie</label><input id="specialty" type="number" min="0" step="0.5" value="0"></div>
+            <div class="compact-input"><label for="juice">Standard juice at bar</label><input id="juice" type="number" min="0" step="0.5" value="0"></div>
+            <div class="compact-input"><label for="other">Other paid drink outside package or credit</label><input id="other" type="number" min="0" step="0.5" value="0"></div>
           </fieldset>
 
           <fieldset class="field-group">
-            <legend>Editable Package Pricing</legend>
-            <div class="compact-input"><label for="packagePrice">Package $ / Day or Flat</label><input id="packagePrice" type="number" min="0" step="0.01"></div>
-            <div class="compact-input"><label for="serviceCharge">Service Charge %</label><input id="serviceCharge" type="number" min="0" step="0.01"></div>
-            <p class="helper">Use these fields for current promotions without editing the source data.</p>
+            <legend>Package pricing in USD</legend>
+            <label for="packagePrice" id="priceLabel">Regular sailing price</label>
+            <input id="packagePrice" type="number" min="0" step="0.01">
+            <p id="serviceCharge" class="helper"></p>
+            <label id="bonusField"><input id="bonus" type="checkbox"> Include standard pre-purchase bonus</label>
+            <label id="fareField"><input id="fare" type="checkbox"> This package and its gratuity are already paid in my fare</label>
+            <label id="eligibleField"><input id="eligible" type="checkbox"> My booking qualifies for this Free at Sea option</label>
+            <label id="prepaidField"><input id="prepaid" type="checkbox"> My booking already includes prepaid daily service charges ($15/day adjustment)</label>
+            <label id="quantityField">Wine packages purchased <input id="quantity" type="number" min="1" step="1" value="1"></label>
+            <label id="capField">Confirmed per-drink ceiling on my sailing ($) <input id="cap" type="number" min="0.01" step="0.01"></label>
+          </fieldset>
+          <fieldset class="field-group">
+            <legend>Editable à la carte estimates</legend>
+            <p class="helper">Enter regular menu prices before beverage gratuity. Use eligible venues and brands. Enter zero for fare-included drinks.</p>
+            <div id="menu"></div>
+            <label for="menuFee">À la carte beverage gratuity (%)</label>
+            <input id="menuFee" type="number" min="0" step="0.01">
           </fieldset>
 
           <button class="button button--primary" id="calculateButton" type="button">🧮 Calculate Comparison</button>
@@ -127,7 +142,7 @@
                     <th>Drink Type</th>
                     <th>Base Avg / Day</th>
                     <th>Trip Total Drinks</th>
-                    <th>Avg. À La Carte Price</th>
+                    <th>Menu estimate before fee</th>
                     <th>À La Carte Total</th>
                     <th>Included?</th>
                   </tr>
@@ -151,7 +166,7 @@
               <div class="price-card">
                 <span>Default Price</span>
                 <strong id="defaultPrice"></strong>
-                <span>Current Package Value</span>
+                <span>Current package purchase</span>
                 <strong id="currentPackageValue"></strong>
               </div>
 
@@ -168,11 +183,12 @@
     </main>
 
     <footer class="footer">
-      Representative 2026 averages are used for planning. Actual onboard pricing, package terms, promotions and availability can vary by sailing, ship, venue and brand.
+      USD planning estimates. Pricing reviewed December 7, 2026. Actual onboard pricing, package terms, promotions and availability can vary by sailing, ship, venue and brand.
     </footer>
   </div>
 
   <script src="data.js"></script>
+  <script src="pricing.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

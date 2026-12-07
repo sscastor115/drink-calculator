@@ -1,486 +1,137 @@
-
 (() => {
-  "use strict";
-
-  const DATA = window.DRINK_CALCULATOR_DATA;
-  const overrides = new Map();
-
-  const $ = (id) => document.getElementById(id);
-
-  const elements = {
-    cruiseLine: $("cruiseLine"),
-    packageOption: $("packageOption"),
-    cruiseDays: $("cruiseDays"),
-    seaDays: $("seaDays"),
-    portDays: $("portDays"),
-    hoursAshore: $("hoursAshore"),
-    dayWarning: $("dayWarning"),
-    soda: $("soda"),
-    cocktails: $("cocktails"),
-    beer: $("beer"),
-    spirits: $("spirits"),
-    wine: $("wine"),
-    coffee: $("coffee"),
-    specialty: $("specialty"),
-    packagePrice: $("packagePrice"),
-    serviceCharge: $("serviceCharge"),
-    calculateButton: $("calculateButton"),
-    resetPricingButton: $("resetPricingButton"),
-    resetAllButton: $("resetAllButton"),
-    summaryDays: $("summaryDays"),
-    alacarteTotal: $("alacarteTotal"),
-    alacarteDaily: $("alacarteDaily"),
-    packageMetricLabel: $("packageMetricLabel"),
-    packageTotal: $("packageTotal"),
-    packageDaily: $("packageDaily"),
-    differenceTotal: $("differenceTotal"),
-    differenceText: $("differenceText"),
-    recommendation: $("recommendation"),
-    recommendationText: $("recommendationText"),
-    tableDays: $("tableDays"),
-    comparisonBody: $("comparisonBody"),
-    dayPatternNote: $("dayPatternNote"),
-    detailCruiseLine: $("detailCruiseLine"),
-    detailPackageName: $("detailPackageName"),
-    inclusions: $("inclusions"),
-    defaultPrice: $("defaultPrice"),
-    currentPackageValue: $("currentPackageValue"),
-    packageNote: $("packageNote"),
-    cruiseLineComparison: $("cruiseLineComparison")
+  'use strict';
+  const data = window.DRINK_CALCULATOR_DATA;
+  const $ = id => document.getElementById(id);
+  const money = value => value == null ? '—' : value.toLocaleString('en-US', {style:'currency', currency:'USD'});
+  const lines = data.cruiseLines, keys = Object.keys(data.drinkLabels);
+  const selection = {}, settings = {}, menus = {};
+  const lineKey = () => $('cruiseLine').value;
+  const selected = line => selection[line] || Object.keys(lines[line].packages)[0];
+  const packageFor = line => lines[line].packages[selected(line)];
+  const state = line => settings[line + '/' + selected(line)] ||= {};
+  const menu = line => menus[line] ||= {...lines[line].prices, fee:lines[line].menuFee};
+  const days = () => Pricing.numeric($('cruiseDays').value, 1);
+  const unit = p => p.mode === 'flatWine' ? 'per bottle package' : p.mode === 'barTab' ? 'prepaid' : 'per person per day';
+  const fareAllowed = (line, p) => (line === 'celebrity' && selected(line) !== 'zero') ||
+    (line === 'msc' && selected(line) === 'premium') || p.mode === 'included';
+  const sources = {
+    royal:'https://www.royalcaribbean.com/booked/beverage-packages',
+    celebrity:'https://www.celebritycruises.com/faqs/while-on-board',
+    carnival:'https://www.carnival.com/drink-packages',
+    ncl:'https://www.ncl.com/cruise-deals/free-at-sea',
+    msc:'https://www.msccruisesusa.com/onboard/dining/drinks-packages',
+    virgin:'https://www.virginvoyages.com/cruise-deals/bar-tab-offer'
   };
-
-  const currency = (value) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD"
-    }).format(Number(value || 0));
-
-  const number = (input, fallback = 0) => {
-    const parsed = Number(input.value);
-    return Number.isFinite(parsed) ? parsed : fallback;
+  function sync() {
+    const line = lineKey(), p = packageFor(line), s = state(line), m = menu(line);
+    $('packageOption').replaceChildren(...Object.entries(lines[line].packages).map(([id,v]) => new Option(v.name,id)));
+    $('packageOption').value = selected(line);
+    $('priceLabel').textContent = 'Regular price in USD, ' + unit(p);
+    $('packagePrice').value = s.price ?? Pricing.rate(p,days(),s.prepaid) ?? '';
+    $('packagePrice').disabled = ['included','upgrade','barTab'].includes(p.mode) || !!s.fare;
+    $('serviceCharge').textContent = p.serviceCharge + '% added to the package purchase' +
+      (line === 'msc' ? ' (gratuity included).' : '.');
+    $('bonusField').hidden = !(p.bonus > 0);
+    $('bonusField').lastChild.textContent = ' Include standard ' + money(p.bonus) + ' pre-purchase bonus';
+    $('fareField').hidden = !fareAllowed(line,p);
+    $('eligibleField').hidden = !['included','upgrade'].includes(p.mode);
+    $('prepaidField').hidden = p.mode !== 'upgrade';
+    $('quantityField').hidden = p.mode !== 'flatWine';
+    $('capField').hidden = !p.cap;
+    for (const key of ['fare','bonus','eligible','prepaid']) $(key).checked = !!s[key];
+    $('quantity').value = s.quantity ?? 1;
+    $('cap').value = s.cap ?? p.cap ?? '';
+    $('menuFee').value = m.fee ?? '';
+    for (const k of keys) {
+      $('menu-'+k).value = m[k] ?? '';
+      $('menu-'+k).disabled = line === 'virgin' && ['soda','juice'].includes(k);
+    }
+  }
+  function result(line) {
+    const p = packageFor(line), s = state(line), m = menu(line);
+    const d = days(), sea = Pricing.numeric($('seaDays').value), port = Pricing.numeric($('portDays').value),
+      hours = Pricing.numeric($('hoursAshore').value);
+    const mix = sea !== null && port !== null && hours !== null && hours <= 24 ?
+      Pricing.pattern(d,sea,port,hours,data.seaDayMultiplier) : null;
+    return Pricing.compare(p,{days:d,mix,counts:Object.fromEntries(keys.map(k=>[k,$(k).value])),prices:m,menuFee:m.fee,
+      baseCoverage:lines.ncl.packages.free.covers,price:s.price ?? Pricing.rate(p,d,s.prepaid),cap:s.cap ?? p.cap,quantity:s.quantity ?? 1,
+      eligible:s.eligible,bonus:s.bonus,fare:fareAllowed(line,p) && s.fare});
+  }
+  function render() {
+    const line = lineKey(), p = packageFor(line), r = result(line), d = days(), m = menu(line);
+    $('summaryDays').textContent = $('tableDays').textContent = d ?? '—';
+    $('alacarteTotal').textContent = money(r.cash);
+    $('alacarteDaily').textContent = r.cash == null ? '' : money(r.cash/d)+' per day';
+    $('packageTotal').textContent = money(r.total);
+    $('packageDaily').textContent = r.total == null ? '' : money(r.total/d)+' per day';
+    $('differenceTotal').textContent = r.total == null ? '—' : money(Math.abs(r.difference));
+    $('differenceText').textContent = r.total == null ? '' : r.difference >= 0 ? 'Saved with package' : 'Extra cost with package';
+    $('recommendation').textContent = r.message ? 'More information needed' : r.difference > 0 ? 'Package costs less' : r.difference < 0 ? 'À la carte costs less' : 'Same cash cost';
+    $('recommendationText').textContent = r.message || 'Based on your beverage estimates.';
+    $('detailCruiseLine').textContent = lines[line].name;
+    $('detailPackageName').textContent = p.name;
+    const base = Pricing.rate(p,d);
+    $('defaultPrice').textContent = base != null ? money(base)+' '+unit(p) : p.from ? 'From '+money(p.from)+' pre-cruise' : 'Sailing quote required';
+    $('currentPackageValue').textContent = money(r.purchase);
+    $('inclusions').replaceChildren(...p.includes.map(item=>{const li=document.createElement('li');li.textContent=item;return li;}));
+    const notes = {
+      royal:'Use eligible café drinks only. Licensed Starbucks is excluded. Confirm any applicable ceiling.',
+      celebrity:'Check fare inclusions and the serving ceiling for your departure region.',
+      carnival:'Use eligible onboard venues and chargeable days. Select the regular sailing quote for your age and purchase channel.',
+      ncl:'Use standard adult non-Hawaii terms. Exclude unverified premium-brand discounts. The $45 Open Bar rate is onboard only.',
+      msc:'Use the qualifying menu and venues for your ship. Confirm a regular quote and any item-specific supplements before comparing.',
+      virgin:'Ordinary soda and non-pressed juice are fare-included.'
+    };
+    $('packageNote').textContent = notes[line] + ' ' + (p.limit ? 'Daily alcohol limit: '+p.limit+'. ' : '') +
+      (p.mode==='flatWine' ? 'Five estimated glasses per bottle. ' : '') +
+      (p.mode==='upgrade' ? 'Increment over an existing Free at Sea booking. Compare only additional purchases; value Wi-Fi, dining and prepaid daily charges separately. ' : '') +
+      (p.mode==='barTab' ? 'Unused prepaid and bonus credit expires. ' : '');
+    const link=document.createElement('a'); link.href=sources[line]; link.textContent='Official package terms'; $('packageNote').append(link);
+    $('comparisonBody').replaceChildren(...keys.map(k=>{
+      const tr=document.createElement('tr');
+      const row=r.rows?.[k];
+      for(const value of [data.drinkLabels[k],$(k).value,row?.units.toFixed(1) ?? '—',money(Pricing.numeric(m[k])),money(row?.cost),p.mode==='barTab' && k!=='other'?'Credit':p.covers[k]?'Within terms':'—']){
+        const td=document.createElement('td');td.textContent=value;tr.append(td);
+      } return tr;
+    }));
+    const sum=Number($('seaDays').value)+Number($('portDays').value);
+    $('dayWarning').hidden=sum===d;
+    $('dayWarning').textContent=sum>d?'Day counts scaled proportionally to cruise length.':'Unassigned days use the base average.';
+    $('dayPatternNote').textContent='Trip quantities reflect your sea days and hours ashore. Cash totals include the entered beverage gratuity.';
+    $('cruiseLineComparison').replaceChildren(...Object.entries(lines).map(([id,l])=>{
+      const card=document.createElement('article');card.className='cruise-card';
+      const other=result(id);
+      for(const [cls,label] of [['line',l.name],['package',packageFor(id).name],['price',money(other.total)],['trip',(d ?? '—')+' days · '+(other.message || 'estimated cash paid')]]){
+        const el=document.createElement('div');el.className='cruise-card__'+cls;el.textContent=label;card.append(el);
+      } return card;
+    }));
+  }
+  for(const k of keys){
+    const wrap=document.createElement('div');wrap.className='compact-input';
+    const label=document.createElement('label'), field=document.createElement('input');
+    field.id='menu-'+k;field.type='number';field.min='0';field.step='0.01';
+    label.htmlFor=field.id;label.textContent=data.drinkLabels[k];wrap.append(label,field);$('menu').append(wrap);
+  }
+  $('cruiseLine').replaceChildren(...Object.entries(lines).map(([k,l])=>new Option(l.name,k)));
+  document.querySelector('.controls').addEventListener('input',({target:t})=>{
+    const line=lineKey(), s=state(line);
+    if(t.id==='cruiseLine' || t.id==='packageOption'){
+      if(t.id==='packageOption') selection[line]=t.value;
+      sync();
+    } else if(t.id==='packagePrice') s.price=t.value;
+    else if(t.id==='menuFee') menu(line).fee=t.value;
+    else if(t.id.startsWith('menu-')) menu(line)[t.id.slice(5)]=t.value;
+    else if(['fare','eligible','bonus','prepaid'].includes(t.id)){s[t.id]=t.checked;sync();}
+    else if(['quantity','cap'].includes(t.id)) s[t.id]=t.value;
+    else if(t.id==='cruiseDays' && packageFor(line).mode==='included') sync();
+    render();
+  });
+  $('calculateButton').onclick=render;
+  $('resetPricingButton').onclick=()=>{delete settings[lineKey()+'/'+selected(lineKey())];sync();render();};
+  $('resetAllButton').onclick=()=>{
+    for(const obj of [selection,settings,menus]) for(const key of Object.keys(obj)) delete obj[key];
+    for(const id of ['cruiseDays','seaDays','portDays','hoursAshore',...keys]) $(id).value=$(id).defaultValue;
+    $('cruiseLine').selectedIndex=0;sync();render();
   };
-
-  const selectedLineKey = () => elements.cruiseLine.value;
-  const selectedPackageKey = () => elements.packageOption.value;
-  const selectedLine = () => DATA.cruiseLines[selectedLineKey()];
-  const selectedPackage = () => selectedLine().packages[selectedPackageKey()];
-  const overrideKey = () => `${selectedLineKey()}::${selectedPackageKey()}`;
-
-  function packageWithOverride() {
-    const pkg = selectedPackage();
-    const override = overrides.get(overrideKey()) || {};
-    return {
-      ...pkg,
-      price: override.price ?? pkg.price,
-      serviceCharge: override.serviceCharge ?? pkg.serviceCharge
-    };
-  }
-
-  function populateCruiseLines() {
-    elements.cruiseLine.innerHTML = Object.entries(DATA.cruiseLines)
-      .map(([key, line]) => `<option value="${key}">${line.name}</option>`)
-      .join("");
-  }
-
-  function populatePackages() {
-    const line = selectedLine();
-    elements.packageOption.innerHTML = Object.entries(line.packages)
-      .map(([key, pkg]) => `<option value="${key}">${pkg.name}</option>`)
-      .join("");
-  }
-
-  function syncEditablePricing() {
-    const pkg = packageWithOverride();
-    elements.packagePrice.value = Number(pkg.price || 0).toFixed(2);
-    elements.serviceCharge.value = Number(pkg.serviceCharge || 0).toFixed(2);
-  }
-
-  function saveEditablePricing() {
-    overrides.set(overrideKey(), {
-      price: Math.max(0, number(elements.packagePrice)),
-      serviceCharge: Math.max(0, number(elements.serviceCharge))
-    });
-  }
-
-  function dayMix() {
-    const days = Math.max(1, Math.floor(number(elements.cruiseDays, 7)));
-    let sea = Math.max(0, Math.floor(number(elements.seaDays)));
-    let port = Math.max(0, Math.floor(number(elements.portDays)));
-    const hoursAshore = Math.min(24, Math.max(0, number(elements.hoursAshore)));
-
-    const enteredTotal = sea + port;
-    if (enteredTotal > days) {
-      const scale = days / enteredTotal;
-      sea = Math.round(sea * scale);
-      port = Math.max(0, days - sea);
-    }
-
-    const standard = Math.max(0, days - sea - port);
-    const portShipFraction = Math.max(0, Math.min(1, (24 - hoursAshore) / 24));
-
-    if (enteredTotal !== days) {
-      elements.dayWarning.hidden = false;
-      elements.dayWarning.textContent =
-        `Sea days plus port days equal ${enteredTotal}, while the cruise length is ${days}. ` +
-        `${standard} day(s) will use the base daily average.`;
-    } else {
-      elements.dayWarning.hidden = true;
-      elements.dayWarning.textContent = "";
-    }
-
-    return { days, sea, port, standard, hoursAshore, portShipFraction };
-  }
-
-  function quantities() {
-    return {
-      soda: Math.max(0, number(elements.soda)),
-      cocktails: Math.max(0, number(elements.cocktails)),
-      beer: Math.max(0, number(elements.beer)),
-      spirits: Math.max(0, number(elements.spirits)),
-      wine: Math.max(0, number(elements.wine)),
-      coffee: Math.max(0, number(elements.coffee)),
-      specialty: Math.max(0, number(elements.specialty))
-    };
-  }
-
-  function tripDrinkTotal(baseDaily, mix) {
-    return (
-      baseDaily * DATA.seaDayMultiplier * mix.sea +
-      baseDaily * mix.portShipFraction * mix.port +
-      baseDaily * mix.standard
-    );
-  }
-
-  function calculate() {
-    saveEditablePricing();
-
-    const line = selectedLine();
-    const basePackage = selectedPackage();
-    const pkg = packageWithOverride();
-    const mix = dayMix();
-    const qty = quantities();
-    const totals = {};
-    let alacarte = 0;
-
-    for (const [drinkKey, baseDaily] of Object.entries(qty)) {
-      const tripTotal = tripDrinkTotal(baseDaily, mix);
-      const unitPrice = basePackage.prices[drinkKey] || 0;
-      const itemTotal = tripTotal * unitPrice;
-      totals[drinkKey] = { baseDaily, tripTotal, unitPrice, itemTotal };
-      alacarte += itemTotal;
-    }
-
-    const packageResult = calculatePackagePath(basePackage, pkg, totals, alacarte, mix.days);
-    renderSummary(alacarte, packageResult, mix.days);
-    renderTable(basePackage, totals, alacarte, mix);
-    renderPackageDetails(line, basePackage, pkg, packageResult, mix.days);
-  }
-
-  function calculatePackagePath(basePackage, pkg, totals, alacarte, days) {
-    let value = 0;
-    let comparisonBase = 0;
-    let recommendation = "";
-    let recommendationText = "";
-    let metricLabel = "Package Path Total";
-    let dailyText = "";
-
-    if (basePackage.mode === "daily") {
-      const packagePrice = pkg.price * days * (1 + pkg.serviceCharge / 100);
-      const uncovered = Object.entries(totals).reduce((sum, [key, row]) => {
-        return sum + (basePackage.covers[key] ? 0 : row.itemTotal);
-      }, 0);
-
-      value = packagePrice + uncovered;
-      comparisonBase = value;
-      dailyText = `${currency(value / days)} per day`;
-
-      if (alacarte > comparisonBase) {
-        recommendation = "Buy the Package";
-        recommendationText = "The package path is estimated to cost less.";
-      } else if (alacarte < comparisonBase) {
-        recommendation = "Skip the Package";
-        recommendationText = "À la carte is estimated to cost less.";
-      } else {
-        recommendation = "About Even";
-        recommendationText = "Both options are near the same cost.";
-      }
-    }
-
-    if (basePackage.mode === "included") {
-      value = alacarte;
-      comparisonBase = 0;
-      metricLabel = "Estimated Included Value";
-      dailyText = `${currency(value / days)} of estimated value per day`;
-      recommendation = "Use the Included Benefit";
-      recommendationText = "This estimates the drink value covered by the promotional package.";
-    }
-
-    if (basePackage.mode === "upgrade") {
-      value = pkg.price;
-      comparisonBase = value;
-      metricLabel = "Upgrade Cost";
-      dailyText = `${currency(value / days)} per cruise day`;
-
-      const premiumOnlyValue = totals.coffee.itemTotal + totals.specialty.itemTotal;
-      if (premiumOnlyValue >= value) {
-        recommendation = "Upgrade May Be Worth It";
-        recommendationText = "Your estimated premium beverage use approaches or exceeds the upgrade price.";
-      } else {
-        recommendation = "Review the Full Upgrade";
-        recommendationText = "Wi-Fi, dining and premium beverages may provide value beyond drinks alone.";
-      }
-    }
-
-    if (basePackage.mode === "barTab") {
-      value = basePackage.credit;
-      comparisonBase = value;
-      metricLabel = "Total Bar Credit";
-      dailyText = `${currency(pkg.price)} paid • ${currency(value)} total credit`;
-
-      if (alacarte <= value) {
-        recommendation = "Bar Tab Works";
-        recommendationText = `Estimated spending fits inside the ${currency(value)} total credit.`;
-      } else {
-        recommendation = "Choose More Credit";
-        recommendationText = `Estimated spending exceeds the ${currency(value)} total credit.`;
-      }
-    }
-
-    if (basePackage.mode === "flatWine") {
-      const includedWine = basePackage.wineGlasses || 0;
-      const excessWine = Math.max(0, totals.wine.tripTotal - includedWine);
-      const excessWineCost = excessWine * totals.wine.unitPrice;
-      const nonWine = Object.entries(totals).reduce((sum, [key, row]) => {
-        return sum + (key === "wine" ? 0 : row.itemTotal);
-      }, 0);
-
-      value = pkg.price + excessWineCost + nonWine;
-      comparisonBase = value;
-      dailyText = "Flat wine package plus uncovered drinks";
-
-      if (alacarte > value) {
-        recommendation = "Wine Package May Save";
-        recommendationText = "The wine package path is estimated to cost less.";
-      } else {
-        recommendation = "Pay À La Carte";
-        recommendationText = "The wine package path is not estimated to save money.";
-      }
-    }
-
-    const difference = alacarte - comparisonBase;
-
-    return {
-      value,
-      comparisonBase,
-      difference,
-      recommendation,
-      recommendationText,
-      metricLabel,
-      dailyText
-    };
-  }
-
-  function renderSummary(alacarte, result, days) {
-    elements.summaryDays.textContent = days;
-    elements.alacarteTotal.textContent = currency(alacarte);
-    elements.alacarteDaily.textContent = `${currency(alacarte / days)} per day`;
-    elements.packageMetricLabel.textContent = result.metricLabel;
-    elements.packageTotal.textContent = currency(result.value);
-    elements.packageDaily.textContent = result.dailyText;
-
-    const difference = result.difference;
-    elements.differenceTotal.textContent = currency(Math.abs(difference));
-
-    if (result.comparisonBase === 0) {
-      elements.differenceText.textContent = "Promotional value comparison";
-    } else {
-      const pct = alacarte > 0 ? (Math.abs(difference) / alacarte) * 100 : 0;
-      elements.differenceText.textContent =
-        difference >= 0
-          ? `${pct.toFixed(1)}% less than à la carte`
-          : `${pct.toFixed(1)}% more than à la carte`;
-    }
-
-    elements.recommendation.textContent = result.recommendation;
-    elements.recommendationText.textContent = result.recommendationText;
-  }
-
-  function renderTable(basePackage, totals, alacarte, mix) {
-    const rows = Object.entries(totals).map(([key, row]) => {
-      const included = basePackage.covers[key]
-        ? '<span class="included" aria-label="Included">✓</span>'
-        : "—";
-
-      return `
-        <tr>
-          <td>${DATA.drinkLabels[key]}</td>
-          <td>${row.baseDaily.toFixed(1)}</td>
-          <td>${row.tripTotal.toFixed(1)}</td>
-          <td>${currency(row.unitPrice)}</td>
-          <td class="money">${currency(row.itemTotal)}</td>
-          <td>${included}</td>
-        </tr>
-      `;
-    });
-
-    const totalBase = Object.values(totals).reduce((sum, row) => sum + row.baseDaily, 0);
-    const totalDrinks = Object.values(totals).reduce((sum, row) => sum + row.tripTotal, 0);
-
-    rows.push(`
-      <tr>
-        <td>Total</td>
-        <td>${totalBase.toFixed(1)}</td>
-        <td>${totalDrinks.toFixed(1)}</td>
-        <td>—</td>
-        <td class="money">${currency(alacarte)}</td>
-        <td>—</td>
-      </tr>
-    `);
-
-    elements.tableDays.textContent = mix.days;
-    elements.comparisonBody.innerHTML = rows.join("");
-    elements.dayPatternNote.textContent =
-      `Sea days: ${mix.sea} at ${DATA.seaDayMultiplier.toFixed(2)}× the base average. ` +
-      `Port days: ${mix.port} using ${(mix.portShipFraction * 100).toFixed(0)}% of the base average ` +
-      `after ${mix.hoursAshore.toFixed(1)} average hours ashore. Base-average days: ${mix.standard}.`;
-  }
-
-  function renderPackageDetails(line, basePackage, pkg, result, days) {
-    elements.detailCruiseLine.textContent = line.name;
-    elements.detailPackageName.textContent = basePackage.name;
-    elements.inclusions.innerHTML = basePackage.includes
-      .map((item) => `<li>${item}</li>`)
-      .join("");
-
-    if (basePackage.mode === "daily") {
-      elements.defaultPrice.textContent = `${currency(basePackage.price)} per day`;
-    } else if (basePackage.mode === "barTab") {
-      elements.defaultPrice.textContent =
-        `Pay ${currency(basePackage.price)} • Receive ${currency(basePackage.credit)}`;
-    } else if (basePackage.mode === "included") {
-      elements.defaultPrice.textContent = "Promotional inclusion";
-    } else {
-      elements.defaultPrice.textContent = `${currency(basePackage.price)} flat`;
-    }
-
-    elements.currentPackageValue.textContent = currency(result.value);
-
-    let note = basePackage.note;
-    if (basePackage.mode === "daily" && pkg.serviceCharge > 0) {
-      note += ` Current calculation includes a ${pkg.serviceCharge.toFixed(2)}% service charge.`;
-    }
-    if (basePackage.mode === "barTab") {
-      note += ` The ${currency(basePackage.bonus)} bonus is included in the displayed credit.`;
-    }
-
-    elements.packageNote.textContent = note;
-  }
-
-  function renderCruiseLineComparison() {
-    const cards = Object.entries(DATA.cruiseLines).map(([lineKey, line]) => {
-      const firstPackage = Object.values(line.packages)[0];
-      let priceText = "";
-      let tripText = "";
-      let note = "";
-
-      if (firstPackage.mode === "daily") {
-        priceText = `${currency(firstPackage.price)} /day`;
-        tripText = `${currency(firstPackage.price * 7)} before service charges`;
-        note = "Daily package";
-      } else if (firstPackage.mode === "included") {
-        priceText = "Promotional inclusion";
-        tripText = "No stand-alone comparison price";
-        note = "Included package value";
-      } else if (firstPackage.mode === "barTab") {
-        priceText = `${currency(firstPackage.price)} paid`;
-        tripText = `${currency(firstPackage.credit)} total credit`;
-        note = "Prepaid Bar Tab";
-      } else {
-        priceText = `${currency(firstPackage.price)} flat`;
-        tripText = "Flat-price option";
-        note = firstPackage.mode === "upgrade" ? "Upgrade" : "Package";
-      }
-
-      return `
-        <article class="cruise-card">
-          <div class="cruise-card__line">${line.name}</div>
-          <div class="cruise-card__package">${firstPackage.name}</div>
-          <div class="cruise-card__price">${priceText}</div>
-          <div class="cruise-card__trip">${tripText}</div>
-          <div class="cruise-card__note">${note}</div>
-        </article>
-      `;
-    });
-
-    elements.cruiseLineComparison.innerHTML = cards.join("");
-  }
-
-  function resetPricing() {
-    overrides.delete(overrideKey());
-    syncEditablePricing();
-    calculate();
-  }
-
-  function resetAll() {
-    elements.cruiseDays.value = 7;
-    elements.seaDays.value = 3;
-    elements.portDays.value = 4;
-    elements.hoursAshore.value = 8;
-    elements.soda.value = 2;
-    elements.cocktails.value = 2;
-    elements.beer.value = 1;
-    elements.spirits.value = 0;
-    elements.wine.value = 1;
-    elements.coffee.value = 1;
-    elements.specialty.value = 0;
-    overrides.clear();
-    syncEditablePricing();
-    calculate();
-  }
-
-  function attachEvents() {
-    elements.cruiseLine.addEventListener("change", () => {
-      populatePackages();
-      syncEditablePricing();
-      calculate();
-    });
-
-    elements.packageOption.addEventListener("change", () => {
-      syncEditablePricing();
-      calculate();
-    });
-
-    elements.calculateButton.addEventListener("click", calculate);
-    elements.resetPricingButton.addEventListener("click", resetPricing);
-    elements.resetAllButton.addEventListener("click", resetAll);
-
-    [
-      elements.cruiseDays,
-      elements.seaDays,
-      elements.portDays,
-      elements.hoursAshore,
-      elements.soda,
-      elements.cocktails,
-      elements.beer,
-      elements.spirits,
-      elements.wine,
-      elements.coffee,
-      elements.specialty,
-      elements.packagePrice,
-      elements.serviceCharge
-    ].forEach((input) => input.addEventListener("input", calculate));
-  }
-
-  function init() {
-    populateCruiseLines();
-    elements.cruiseLine.value = "royal";
-    populatePackages();
-    elements.packageOption.value = "deluxe";
-    syncEditablePricing();
-    renderCruiseLineComparison();
-    attachEvents();
-    calculate();
-  }
-
-  window.addEventListener("DOMContentLoaded", init);
+  sync();render();
 })();
