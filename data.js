@@ -7,7 +7,9 @@ window.DRINK_CALCULATOR_DATA = {
     "spirits": "Spirits / Liquor",
     "wine": "Wine by the Glass",
     "coffee": "Specialty Coffee",
-    "specialty": "Juice / Smoothie / Specialty Drink"
+    "specialty": "Smoothie (eligible venue)",
+    "juice": "Standard juice at a bar",
+    "other": "Other paid drink outside package or credit"
   },
   "cruiseLines": {
     "royal": {
@@ -16,17 +18,8 @@ window.DRINK_CALCULATOR_DATA = {
         "deluxe": {
           "name": "Deluxe Beverage Package",
           "mode": "daily",
-          "price": 76.99,
+          "price": null,
           "serviceCharge": 18,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 14.0,
-            "beer": 7.99,
-            "spirits": 11.0,
-            "wine": 11.5,
-            "coffee": 5.0,
-            "specialty": 4.5
-          },
           "covers": {
             "soda": true,
             "cocktails": true,
@@ -34,7 +27,9 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": true,
             "wine": true,
             "coffee": true,
-            "specialty": true
+            "specialty": true,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Cocktails, spirits, liqueurs and beer",
@@ -45,22 +40,13 @@ window.DRINK_CALCULATOR_DATA = {
             "Fountain soda",
             "Discount on select bottled wine"
           ],
-          "note": "Representative 2026 comparison default. Pricing and terms vary by sailing."
+          "cap": 14
         },
         "refreshment": {
           "name": "Refreshment Package",
           "mode": "daily",
-          "price": 30.99,
+          "price": null,
           "serviceCharge": 18,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 14.0,
-            "beer": 7.99,
-            "spirits": 11.0,
-            "wine": 11.5,
-            "coffee": 5.0,
-            "specialty": 4.5
-          },
           "covers": {
             "soda": true,
             "cocktails": false,
@@ -68,7 +54,9 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": true,
-            "specialty": true
+            "specialty": true,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Fountain soda",
@@ -76,23 +64,13 @@ window.DRINK_CALCULATOR_DATA = {
             "Fresh-squeezed juices",
             "Bottled still and sparkling water",
             "Non-alcoholic cocktails"
-          ],
-          "note": "Representative 2026 comparison default."
+          ]
         },
         "soda": {
           "name": "Classic Soda Package",
           "mode": "daily",
-          "price": 11.99,
+          "price": null,
           "serviceCharge": 18,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 14.0,
-            "beer": 7.99,
-            "spirits": 11.0,
-            "wine": 11.5,
-            "coffee": 5.0,
-            "specialty": 4.5
-          },
           "covers": {
             "soda": true,
             "cocktails": false,
@@ -100,15 +78,28 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": false,
+            "other": false
           },
           "includes": [
             "Unlimited fountain soda",
             "Freestyle access where available",
             "Souvenir cup"
-          ],
-          "note": "Representative 2026 comparison default."
+          ]
         }
+      },
+      "menuFee": 18,
+      "prices": {
+        "soda": 3.5,
+        "cocktails": 14.0,
+        "beer": 7.99,
+        "spirits": 11.0,
+        "wine": 11.5,
+        "coffee": 5.0,
+        "specialty": 4.5,
+        "juice": null,
+        "other": null
       }
     },
     "celebrity": {
@@ -117,17 +108,8 @@ window.DRINK_CALCULATOR_DATA = {
         "classic": {
           "name": "Classic Drink Package",
           "mode": "daily",
-          "price": 54.99,
+          "price": null,
           "serviceCharge": 20,
-          "prices": {
-            "soda": 4.0,
-            "cocktails": 12.0,
-            "beer": 9.5,
-            "spirits": 12.0,
-            "wine": 12.0,
-            "coffee": 6.0,
-            "specialty": 7.0
-          },
           "covers": {
             "soda": true,
             "cocktails": true,
@@ -135,7 +117,9 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": true,
             "wine": true,
             "coffee": true,
-            "specialty": true
+            "specialty": false,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Beer, spirits and cocktails within package limits",
@@ -144,22 +128,13 @@ window.DRINK_CALCULATOR_DATA = {
             "Premium coffees and teas",
             "Soda"
           ],
-          "note": "Representative 2026 comparison default."
+          "cap": 12
         },
         "premium": {
           "name": "Premium Drink Package",
           "mode": "daily",
-          "price": 59.99,
+          "price": null,
           "serviceCharge": 20,
-          "prices": {
-            "soda": 4.0,
-            "cocktails": 12.0,
-            "beer": 9.5,
-            "spirits": 12.0,
-            "wine": 12.0,
-            "coffee": 6.0,
-            "specialty": 7.0
-          },
           "covers": {
             "soda": true,
             "cocktails": true,
@@ -167,7 +142,9 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": true,
             "wine": true,
             "coffee": true,
-            "specialty": true
+            "specialty": true,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Everything in Classic",
@@ -175,22 +152,13 @@ window.DRINK_CALCULATOR_DATA = {
             "Premium bottled water",
             "Premium coffees and teas"
           ],
-          "note": "Representative 2026 comparison default."
+          "cap": 19
         },
         "zero": {
           "name": "Zero Proof Drink Package",
           "mode": "daily",
-          "price": 39.99,
+          "price": null,
           "serviceCharge": 20,
-          "prices": {
-            "soda": 4.0,
-            "cocktails": 12.0,
-            "beer": 9.5,
-            "spirits": 12.0,
-            "wine": 12.0,
-            "coffee": 6.0,
-            "specialty": 7.0
-          },
           "covers": {
             "soda": true,
             "cocktails": false,
@@ -198,7 +166,9 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": true,
-            "specialty": true
+            "specialty": true,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Premium bottled water",
@@ -206,9 +176,20 @@ window.DRINK_CALCULATOR_DATA = {
             "Frozen smoothies",
             "Zero-proof cocktails",
             "Coca-Cola selections"
-          ],
-          "note": "Representative 2026 comparison default."
+          ]
         }
+      },
+      "menuFee": 20,
+      "prices": {
+        "soda": 4.0,
+        "cocktails": 12.0,
+        "beer": 9.5,
+        "spirits": 12.0,
+        "wine": 12.0,
+        "coffee": 6.0,
+        "specialty": 7.0,
+        "juice": null,
+        "other": null
       }
     },
     "carnival": {
@@ -217,17 +198,8 @@ window.DRINK_CALCULATOR_DATA = {
         "cheers": {
           "name": "CHEERS!",
           "mode": "daily",
-          "price": 69.95,
-          "serviceCharge": 18,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 13.25,
-            "beer": 8.25,
-            "spirits": 11.5,
-            "wine": 13.25,
-            "coffee": 4.5,
-            "specialty": 5.25
-          },
+          "price": null,
+          "serviceCharge": 20,
           "covers": {
             "soda": true,
             "cocktails": true,
@@ -235,7 +207,9 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": true,
             "wine": true,
             "coffee": true,
-            "specialty": true
+            "specialty": true,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Spirits, cocktails, beer and wine within package limits",
@@ -244,22 +218,15 @@ window.DRINK_CALCULATOR_DATA = {
             "Energy drinks",
             "Specialty coffee"
           ],
-          "note": "Representative 2026 comparison default."
+          "from": 59.99,
+          "cap": 20,
+          "limit": 15
         },
         "bubbles": {
           "name": "Bottomless Bubbles",
           "mode": "daily",
-          "price": 11.99,
-          "serviceCharge": 0,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 13.25,
-            "beer": 8.25,
-            "spirits": 11.5,
-            "wine": 13.25,
-            "coffee": 4.5,
-            "specialty": 5.25
-          },
+          "price": null,
+          "serviceCharge": 20,
           "covers": {
             "soda": true,
             "cocktails": false,
@@ -267,27 +234,20 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Unlimited soda and juice"
           ],
-          "note": "Representative 2026 comparison default."
+          "from": 11.99
         },
         "zero": {
           "name": "CHEERS! Zero Proof",
           "mode": "daily",
-          "price": 29.99,
-          "serviceCharge": 0,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 13.25,
-            "beer": 8.25,
-            "spirits": 11.5,
-            "wine": 13.25,
-            "coffee": 4.5,
-            "specialty": 5.25
-          },
+          "price": null,
+          "serviceCharge": 20,
           "covers": {
             "soda": true,
             "cocktails": false,
@@ -295,7 +255,9 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": true,
-            "specialty": true
+            "specialty": true,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Soda and juice",
@@ -303,23 +265,14 @@ window.DRINK_CALCULATOR_DATA = {
             "Bottled water",
             "Zero-proof cocktails"
           ],
-          "note": "Representative 2026 comparison default."
+          "from": 29.99
         },
         "wine3": {
-          "name": "Cruise the Vineyard \u2014 3 Bottles",
+          "name": "Cruise the Vineyard — 3 Bottles",
           "mode": "flatWine",
           "price": 81.0,
-          "serviceCharge": 0,
+          "serviceCharge": 20,
           "wineGlasses": 15,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 13.25,
-            "beer": 8.25,
-            "spirits": 11.5,
-            "wine": 13.25,
-            "coffee": 4.5,
-            "specialty": 5.25
-          },
           "covers": {
             "soda": false,
             "cocktails": false,
@@ -327,28 +280,20 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": true,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": false,
+            "other": false
           },
           "includes": [
             "Three-bottle wine package"
-          ],
-          "note": "Comparison assumes five glasses per bottle."
+          ]
         },
         "wine5": {
-          "name": "Cruise the Vineyard \u2014 5 Bottles",
+          "name": "Cruise the Vineyard — 5 Bottles",
           "mode": "flatWine",
-          "price": 124.0,
-          "serviceCharge": 0,
+          "price": 126,
+          "serviceCharge": 20,
           "wineGlasses": 25,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 13.25,
-            "beer": 8.25,
-            "spirits": 11.5,
-            "wine": 13.25,
-            "coffee": 4.5,
-            "specialty": 5.25
-          },
           "covers": {
             "soda": false,
             "cocktails": false,
@@ -356,13 +301,26 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": true,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": false,
+            "other": false
           },
           "includes": [
             "Five-bottle wine package"
-          ],
-          "note": "Comparison assumes five glasses per bottle."
+          ]
         }
+      },
+      "menuFee": 20,
+      "prices": {
+        "soda": 3.5,
+        "cocktails": 13.25,
+        "beer": 8.25,
+        "spirits": 11.5,
+        "wine": 13.25,
+        "coffee": 4.5,
+        "specialty": 5.25,
+        "juice": null,
+        "other": null
       }
     },
     "ncl": {
@@ -371,17 +329,8 @@ window.DRINK_CALCULATOR_DATA = {
         "free": {
           "name": "Free at Sea Included Beverage Value",
           "mode": "included",
-          "price": 0,
+          "price": null,
           "serviceCharge": 0,
-          "prices": {
-            "soda": 3.95,
-            "cocktails": 14.0,
-            "beer": 8.5,
-            "spirits": 11.0,
-            "wine": 11.5,
-            "coffee": 5.0,
-            "specialty": 4.5
-          },
           "covers": {
             "soda": true,
             "cocktails": true,
@@ -389,30 +338,22 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": true,
             "wine": true,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Often included through a booking promotion rather than purchased separately",
             "Unlimited Open Bar-style beverage coverage",
             "Cocktails, wine, beer and soft drinks",
             "Does not include the Starbucks package or bottled-water and energy-drink package"
-          ],
-          "note": "This selection shows the value and coverage of the promotional base package."
+          ]
         },
         "plus": {
           "name": "Free at Sea Plus Upgrade",
           "mode": "upgrade",
-          "price": 244.93,
+          "price": 49.99,
           "serviceCharge": 0,
-          "prices": {
-            "soda": 3.95,
-            "cocktails": 14.0,
-            "beer": 8.5,
-            "spirits": 11.0,
-            "wine": 11.5,
-            "coffee": 5.0,
-            "specialty": 4.5
-          },
           "covers": {
             "soda": true,
             "cocktails": true,
@@ -420,32 +361,19 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": true,
             "wine": true,
             "coffee": true,
-            "specialty": true
+            "specialty": false,
+            "juice": true,
+            "other": false
           },
           "includes": [
-            "Upgrade layered on top of standard Free at Sea",
-            "Unlimited streaming high-speed Wi-Fi",
-            "Unlimited Starbucks package",
-            "Bottled Water and Energy Drink Package",
-            "Signature Collection wines, champagne and liquors",
-            "50% off additional specialty dining meals"
-          ],
-          "note": "The default is the per-person upgrade price shown in the supplied example. Edit the price for the selected sailing."
+            "Eligible premium drinks, streaming Wi-Fi, dining discounts and prepaid daily service charges"
+          ]
         },
         "open": {
-          "name": "Unlimited Open Bar \u2014 Retail",
+          "name": "Unlimited Open Bar — Retail",
           "mode": "daily",
-          "price": 89.0,
+          "price": 45,
           "serviceCharge": 20,
-          "prices": {
-            "soda": 3.95,
-            "cocktails": 14.0,
-            "beer": 8.5,
-            "spirits": 11.0,
-            "wine": 11.5,
-            "coffee": 5.0,
-            "specialty": 4.5
-          },
           "covers": {
             "soda": true,
             "cocktails": true,
@@ -453,27 +381,19 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": true,
             "wine": true,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Cocktails, wine, beer and soft drinks"
-          ],
-          "note": "Representative onboard retail comparison."
+          ]
         },
         "starbucks": {
           "name": "Unlimited Starbucks Package",
           "mode": "daily",
           "price": 16.5,
           "serviceCharge": 20,
-          "prices": {
-            "soda": 3.95,
-            "cocktails": 14.0,
-            "beer": 8.5,
-            "spirits": 11.0,
-            "wine": 11.5,
-            "coffee": 5.0,
-            "specialty": 4.5
-          },
           "covers": {
             "soda": false,
             "cocktails": false,
@@ -481,29 +401,21 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": true,
-            "specialty": true
+            "specialty": false,
+            "juice": false,
+            "other": false
           },
           "includes": [
             "Specialty coffees",
             "Teas",
             "Refreshers"
-          ],
-          "note": "Representative 2026 comparison default."
+          ]
         },
         "pop": {
           "name": "Unlimited Pop Package",
           "mode": "daily",
           "price": 12.5,
           "serviceCharge": 20,
-          "prices": {
-            "soda": 3.95,
-            "cocktails": 14.0,
-            "beer": 8.5,
-            "spirits": 11.0,
-            "wine": 11.5,
-            "coffee": 5.0,
-            "specialty": 4.5
-          },
           "covers": {
             "soda": true,
             "cocktails": false,
@@ -511,13 +423,26 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": false,
+            "other": false
           },
           "includes": [
-            "Fountain soda and juice"
-          ],
-          "note": "Representative 2026 comparison default."
+            "Eligible fountain soda"
+          ]
         }
+      },
+      "menuFee": 20,
+      "prices": {
+        "soda": 3.95,
+        "cocktails": 14.0,
+        "beer": 8.5,
+        "spirits": 11.0,
+        "wine": 11.5,
+        "coffee": 5.0,
+        "specialty": 4.5,
+        "juice": null,
+        "other": null
       }
     },
     "msc": {
@@ -526,17 +451,8 @@ window.DRINK_CALCULATOR_DATA = {
         "premium": {
           "name": "Premium Extra Package",
           "mode": "daily",
-          "price": 85.0,
+          "price": null,
           "serviceCharge": 0,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 12.0,
-            "beer": 8.0,
-            "spirits": 11.0,
-            "wine": 10.0,
-            "coffee": 4.5,
-            "specialty": 6.5
-          },
           "covers": {
             "soda": true,
             "cocktails": true,
@@ -544,29 +460,22 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": true,
             "wine": true,
             "coffee": true,
-            "specialty": true
+            "specialty": true,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Premium cocktails, spirits, wine and beer",
             "Specialty coffee",
             "Soft drinks and bottled water"
           ],
-          "note": "Representative 2026 comparison default."
+          "limit": 15
         },
         "alcoholFree": {
           "name": "Alcohol-Free Package",
           "mode": "daily",
-          "price": 33.0,
+          "price": null,
           "serviceCharge": 0,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 12.0,
-            "beer": 8.0,
-            "spirits": 11.0,
-            "wine": 10.0,
-            "coffee": 4.5,
-            "specialty": 6.5
-          },
           "covers": {
             "soda": true,
             "cocktails": false,
@@ -574,47 +483,52 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": true,
-            "specialty": true
+            "specialty": true,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Mocktails",
             "Soft drinks and juice",
             "Bottled water",
             "Specialty coffee"
-          ],
-          "note": "Representative 2026 comparison default."
+          ]
         },
         "minors": {
           "name": "Minors Package",
           "mode": "daily",
-          "price": 22.0,
+          "price": null,
           "serviceCharge": 0,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 12.0,
-            "beer": 8.0,
-            "spirits": 11.0,
-            "wine": 10.0,
-            "coffee": 4.5,
-            "specialty": 6.5
-          },
           "covers": {
             "soda": true,
             "cocktails": false,
             "beer": false,
             "spirits": false,
             "wine": false,
-            "coffee": false,
-            "specialty": true
+            "coffee": true,
+            "specialty": true,
+            "juice": true,
+            "other": false
           },
           "includes": [
             "Soda and juice",
             "Water",
             "Energy drinks",
             "Mocktails"
-          ],
-          "note": "Representative 2026 comparison default."
+          ]
         }
+      },
+      "menuFee": null,
+      "prices": {
+        "soda": 3.5,
+        "cocktails": 12.0,
+        "beer": 8.0,
+        "spirits": 11.0,
+        "wine": 10.0,
+        "coffee": 4.5,
+        "specialty": 6.5,
+        "juice": null,
+        "other": null
       }
     },
     "virgin": {
@@ -624,18 +538,8 @@ window.DRINK_CALCULATOR_DATA = {
           "name": "Bar Tab $100",
           "mode": "barTab",
           "price": 100,
-          "credit": 100,
           "bonus": 0,
           "serviceCharge": 0,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 14.0,
-            "beer": 8.0,
-            "spirits": 9.0,
-            "wine": 9.0,
-            "coffee": 5.5,
-            "specialty": 9.0
-          },
           "covers": {
             "soda": false,
             "cocktails": false,
@@ -643,30 +547,20 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": false,
+            "other": false
           },
           "includes": [
-            "$100 prepaid Bar Tab credit",
-            "No bonus on this tier"
-          ],
-          "note": "Virgin uses prepaid Bar Tab credit instead of a traditional unlimited drink package."
+            "Prepaid credit for eligible beverages. Unused credit expires."
+          ]
         },
         "tab200": {
-          "name": "Bar Tab $200 + $25 Bonus",
+          "name": "Bar Tab $200",
           "mode": "barTab",
           "price": 200,
-          "credit": 225,
           "bonus": 25,
           "serviceCharge": 0,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 14.0,
-            "beer": 8.0,
-            "spirits": 9.0,
-            "wine": 9.0,
-            "coffee": 5.5,
-            "specialty": 9.0
-          },
           "covers": {
             "soda": false,
             "cocktails": false,
@@ -674,30 +568,20 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": false,
+            "other": false
           },
           "includes": [
-            "$200 prepaid Bar Tab",
-            "$25 bonus credit"
-          ],
-          "note": "Total available drink credit is $225."
+            "Prepaid credit for eligible beverages. Unused credit expires."
+          ]
         },
         "tab300": {
-          "name": "Bar Tab $300 + $50 Bonus",
+          "name": "Bar Tab $300",
           "mode": "barTab",
           "price": 300,
-          "credit": 350,
           "bonus": 50,
           "serviceCharge": 0,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 14.0,
-            "beer": 8.0,
-            "spirits": 9.0,
-            "wine": 9.0,
-            "coffee": 5.5,
-            "specialty": 9.0
-          },
           "covers": {
             "soda": false,
             "cocktails": false,
@@ -705,30 +589,20 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": false,
+            "other": false
           },
           "includes": [
-            "$300 prepaid Bar Tab",
-            "$50 bonus credit"
-          ],
-          "note": "Total available drink credit is $350."
+            "Prepaid credit for eligible beverages. Unused credit expires."
+          ]
         },
         "tab500": {
-          "name": "Bar Tab $500 + $100 Bonus",
+          "name": "Bar Tab $500",
           "mode": "barTab",
           "price": 500,
-          "credit": 600,
           "bonus": 100,
           "serviceCharge": 0,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 14.0,
-            "beer": 8.0,
-            "spirits": 9.0,
-            "wine": 9.0,
-            "coffee": 5.5,
-            "specialty": 9.0
-          },
           "covers": {
             "soda": false,
             "cocktails": false,
@@ -736,30 +610,20 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": false,
+            "other": false
           },
           "includes": [
-            "$500 prepaid Bar Tab",
-            "$100 bonus credit"
-          ],
-          "note": "Total available drink credit is $600."
+            "Prepaid credit for eligible beverages. Unused credit expires."
+          ]
         },
         "tab750": {
-          "name": "Bar Tab $750 + $175 Bonus",
+          "name": "Bar Tab $750",
           "mode": "barTab",
           "price": 750,
-          "credit": 925,
           "bonus": 175,
           "serviceCharge": 0,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 14.0,
-            "beer": 8.0,
-            "spirits": 9.0,
-            "wine": 9.0,
-            "coffee": 5.5,
-            "specialty": 9.0
-          },
           "covers": {
             "soda": false,
             "cocktails": false,
@@ -767,30 +631,20 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": false,
+            "other": false
           },
           "includes": [
-            "$750 prepaid Bar Tab",
-            "$175 bonus credit"
-          ],
-          "note": "Total available drink credit is $925."
+            "Prepaid credit for eligible beverages. Unused credit expires."
+          ]
         },
         "tab1000": {
-          "name": "Bar Tab $1,000 + $250 Bonus",
+          "name": "Bar Tab $1,000",
           "mode": "barTab",
           "price": 1000,
-          "credit": 1250,
           "bonus": 250,
           "serviceCharge": 0,
-          "prices": {
-            "soda": 3.5,
-            "cocktails": 14.0,
-            "beer": 8.0,
-            "spirits": 9.0,
-            "wine": 9.0,
-            "coffee": 5.5,
-            "specialty": 9.0
-          },
           "covers": {
             "soda": false,
             "cocktails": false,
@@ -798,14 +652,26 @@ window.DRINK_CALCULATOR_DATA = {
             "spirits": false,
             "wine": false,
             "coffee": false,
-            "specialty": false
+            "specialty": false,
+            "juice": false,
+            "other": false
           },
           "includes": [
-            "$1,000 prepaid Bar Tab",
-            "$250 bonus credit"
-          ],
-          "note": "Total available drink credit is $1,250."
+            "Prepaid credit for eligible beverages. Unused credit expires."
+          ]
         }
+      },
+      "menuFee": 0,
+      "prices": {
+        "soda": 0,
+        "cocktails": 14.0,
+        "beer": 8.0,
+        "spirits": 9.0,
+        "wine": 9.0,
+        "coffee": 5.5,
+        "specialty": 9.0,
+        "juice": 0,
+        "other": null
       }
     }
   }
